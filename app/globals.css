@@ -1,26 +1,95 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --color-cream: #FFFFFF;
+  --color-ink: #1A1D2D;
+  --color-red: #F97044;
+  --color-yellow: #FFBA42;
+  --color-green: #22C67E;
+  --color-grey-light: #F1F3F5;
+  --color-grey-mid: #9CA3AF;
+  --color-grey-dark: #5B6270;
+  --color-white: #FFFFFF;
+  --color-blue: #3B82F6;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-cream: var(--color-cream);
+  --color-ink: var(--color-ink);
+  --color-red: var(--color-red);
+  --color-yellow: var(--color-yellow);
+  --color-green: var(--color-green);
+  --color-grey-light: var(--color-grey-light);
+  --color-grey-mid: var(--color-grey-mid);
+  --color-grey-dark: var(--color-grey-dark);
+  --color-blue: var(--color-blue);
+  --font-display: "Fraunces", serif;
+  --font-body: "DM Sans", sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+}
+
+/* Pure black silhouette — shape only, no detail visible */
+.silhouette-black {
+  filter: brightness(0) saturate(100%);
+  opacity: 0.999;
+  transition: filter 0.6s ease;
+}
+
+/* Progressive reveal: blur hides text/labels, gradually sharpens */
+.reveal-filter-0 { filter: blur(30px) brightness(0.3) saturate(0); }
+.reveal-filter-1 { filter: blur(24px) brightness(0.35) saturate(0); }
+.reveal-filter-2 { filter: blur(16px) brightness(0.5) saturate(0.2); }
+.reveal-filter-3 { filter: blur(10px) brightness(0.6) saturate(0.4); }
+.reveal-filter-4 { filter: blur(5px) brightness(0.75) saturate(0.6); }
+.reveal-filter-5 { filter: blur(2px) brightness(0.9) saturate(0.8); }
+.silhouette-revealed { filter: none; transition: filter 0.8s ease; }
+
+/* Clue flip animation */
+@keyframes flip-in {
+  0% { transform: scaleY(0); opacity: 0; }
+  50% { transform: scaleY(0); opacity: 0; }
+  100% { transform: scaleY(1); opacity: 1; }
+}
+
+.clue-flip {
+  animation: flip-in 0.5s ease forwards;
+}
+
+.clue-flip-delay-1 { animation-delay: 0.1s; }
+.clue-flip-delay-2 { animation-delay: 0.2s; }
+.clue-flip-delay-3 { animation-delay: 0.3s; }
+.clue-flip-delay-4 { animation-delay: 0.4s; }
+
+/* Shake animation for invalid guess */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
+  20%, 40%, 60%, 80% { transform: translateX(4px); }
+}
+
+.shake {
+  animation: shake 0.5s ease;
+}
+
+/* Button press */
+.btn-press:active {
+  transform: scale(0.97);
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-grey-light);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-grey-mid);
+  border-radius: 3px;
 }
