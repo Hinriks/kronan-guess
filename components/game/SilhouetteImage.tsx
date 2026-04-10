@@ -4,24 +4,13 @@ import Image from "next/image";
 
 interface SilhouetteImageProps {
   imageUrl: string | null;
-  guessCount: number;
   revealed: boolean;
   hintUsed: boolean;
   onUseHint: () => void;
 }
 
-const BLUR_CLASSES = [
-  "reveal-filter-0",
-  "reveal-filter-1",
-  "reveal-filter-2",
-  "reveal-filter-3",
-  "reveal-filter-4",
-  "reveal-filter-5",
-];
-
 export default function SilhouetteImage({
   imageUrl,
-  guessCount,
   revealed,
   hintUsed,
   onUseHint,
@@ -44,13 +33,8 @@ export default function SilhouetteImage({
     );
   }
 
-  // Hint used — black silhouette that progressively reveals via blur
+  // Hint used — show max blurred image (static, doesn't change with guesses)
   if (hintUsed && imageUrl) {
-    const filterClass =
-      guessCount === 0
-        ? "silhouette-black"
-        : BLUR_CLASSES[Math.min(guessCount, BLUR_CLASSES.length - 1)];
-
     return (
       <div className="relative flex items-center justify-center overflow-hidden rounded-lg border-2 border-ink/10 bg-white p-4 select-none">
         <Image
@@ -58,7 +42,7 @@ export default function SilhouetteImage({
           alt=""
           width={256}
           height={256}
-          className={`${imgClasses} transition-all duration-600 ${filterClass}`}
+          className={`${imgClasses} reveal-filter-0`}
           draggable={false}
           priority
         />

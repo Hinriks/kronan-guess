@@ -100,28 +100,54 @@ function collectLeafSlugs(categories: KronanCategory[]): string[] {
   return slugs;
 }
 
+/** Check if a product has the fields needed for a good game round */
+function isEligible(detail: KronanProductDetail): boolean {
+  return (
+    !!detail.countryOfOrigin &&
+    detail.countryOfOrigin.trim().length > 0 &&
+    detail.tags.length > 0 &&
+    !!detail.image
+  );
+}
+
 /** Pick a random product from the Krónan catalog using a deterministic seed.
- *  Makes ~3 API calls: categories, one category page, one product detail. */
+ *  Skips products missing countryOfOrigin, tags, or image.
+ *  Tries multiple categories/products before giving up. */
 export async function fetchRandomProduct(seed: number): Promise<KronanProductDetail> {
   const categories = await fetchCategories();
   const leafSlugs = collectLeafSlugs(categories);
 
-  // Pick a category deterministically
-  const catIndex = seed % leafSlugs.length;
-  const slug = leafSlugs[catIndex];
+  const MAX_CATEGORY_ATTEMPTS = 10;
+  const MAX_PRODUCT_ATTEMPTS = 5;
 
-  const page1 = await fetchCategoryProducts(slug, 1);
-  if (page1.products.length === 0) {
-    // Fallback: try the next category
-    const fallbackSlug = leafSlugs[(catIndex + 1) % leafSlugs.length];
-    const fallback = await fetchCategoryProducts(fallbackSlug, 1);
-    if (fallback.products.length === 0) {
-      throw new Error("Could not find any products");
+  for (let catAttempt = 0; catAttempt < MAX_CATEGORY_ATTEMPTS; catAttempt++) {
+    const catIndex = (seed + catAttempt) % leafSlugs.length;
+    const slug = leafSlugs[catIndex];
+
+    let page: Awaited<ReturnType<typeof fetchCategoryProducts>>;
+    try {
+      page = await fetchCategoryProducts(slug, 1);
+    } catch {
+      continue;
     }
-    const product = fallback.products[seed % fallback.products.length];
-    return fetchProductDetail(product.sku);
+
+    if (page.products.length === 0) continue;
+
+    for (let prodAttempt = 0; prodAttempt < Math.min(MAX_PRODUCT_ATTEMPTS, page.products.length); prodAttempt++) {
+      const prodIndex = (seed + prodAttempt) % page.products.length;
+      const product = page.products[prodIndex];
+
+      try {
+        const detail = await fetchProductDetail(product.sku);
+        if (isEligible(detail)) {
+          return detail;
+        }
+        console.log(`[daily] Skipping ${product.sku} (${detail.name}) — missing fields`);
+      } catch {
+        // Product detail fetch failed, try next
+      }
+    }
   }
 
-  const product = page1.products[seed % page1.products.length];
-  return fetchProductDetail(product.sku);
+  throw new Error("Could not find an eligible product after multiple attempts");
 }

@@ -41,7 +41,7 @@ body {
 }
 
 /* Progressive reveal: blur hides text/labels, gradually sharpens */
-.reveal-filter-0 { filter: blur(30px) brightness(0.3) saturate(0); }
+.reveal-filter-0 { filter: blur(14px) brightness(0.3) saturate(0.1); }
 .reveal-filter-1 { filter: blur(24px) brightness(0.35) saturate(0); }
 .reveal-filter-2 { filter: blur(16px) brightness(0.5) saturate(0.2); }
 .reveal-filter-3 { filter: blur(10px) brightness(0.6) saturate(0.4); }

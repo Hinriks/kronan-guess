@@ -86,6 +86,18 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  // Reject products missing key fields
+  if (
+    !guessProduct.country_of_origin?.trim() ||
+    !guessProduct.tags ||
+    guessProduct.tags.length === 0
+  ) {
+    return NextResponse.json(
+      { error: "Vara ekki gild — vantar upplýsingar" },
+      { status: 422 }
+    );
+  }
+
   // Get or create session
   const { data: session } = await supabase
     .from("game_sessions")

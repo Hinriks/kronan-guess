@@ -91,6 +91,10 @@ export default function GameBoard({ onStreakChange }: GameBoardProps) {
           if (data.error === "Already guessed this product") {
             setShaking(true);
             setTimeout(() => setShaking(false), 500);
+          } else if (res.status === 422) {
+            setShaking(true);
+            setTimeout(() => setShaking(false), 500);
+            setToast("Þessi vara vantar upplýsingar og er ekki gild giskun.");
           }
           return;
         }
@@ -163,7 +167,6 @@ export default function GameBoard({ onStreakChange }: GameBoardProps) {
           >
             <SilhouetteImage
               imageUrl={daily.image_url}
-              guessCount={guesses.length}
               revealed={isGameOver}
               hintUsed={hintUsed}
               onUseHint={() => setHintUsed(true)}
