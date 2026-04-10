@@ -28,6 +28,7 @@ export default function GameBoard({ onStreakChange }: GameBoardProps) {
     image_url: string | null;
   } | null>(null);
   const [shaking, setShaking] = useState(false);
+  const [guessing, setGuessing] = useState(false);
   const [hintUsed, setHintUsed] = useState(false);
   const boardRef = useRef<HTMLDivElement>(null);
 
@@ -73,6 +74,7 @@ export default function GameBoard({ onStreakChange }: GameBoardProps) {
       if (!daily || status !== "playing") return;
 
       const token = getSessionToken();
+      setGuessing(true);
       try {
         const res = await fetch("/api/guess", {
           method: "POST",
@@ -117,6 +119,8 @@ export default function GameBoard({ onStreakChange }: GameBoardProps) {
         }
       } catch {
         setError("Villa kom upp. Reyndu aftur.");
+      } finally {
+        setGuessing(false);
       }
     },
     [daily, status, onStreakChange]
@@ -167,7 +171,7 @@ export default function GameBoard({ onStreakChange }: GameBoardProps) {
           </ResultScreen>
 
           {/* Guess history */}
-          <GuessTable guesses={guesses} latestIndex={latestGuessIndex} />
+          <GuessTable guesses={guesses} latestIndex={latestGuessIndex} showSkeleton={guessing} />
         </>
       ) : (
         <>
@@ -198,7 +202,7 @@ export default function GameBoard({ onStreakChange }: GameBoardProps) {
           />
 
           {/* Guess history */}
-          <GuessTable guesses={guesses} latestIndex={latestGuessIndex} />
+          <GuessTable guesses={guesses} latestIndex={latestGuessIndex} showSkeleton={guessing} />
         </>
       )}
     </div>

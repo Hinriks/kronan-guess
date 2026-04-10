@@ -18,7 +18,7 @@ const COLUMNS = [
     tooltip: "Er varan frá sama upprunalandi og rétta varan?",
   },
   {
-    label: "Merki",
+    label: "Merkingar",
     tooltip: "Fjöldi merkja sem varan á sameiginlegt með réttu vörunni (t.d. lífrænt, grænmetis)",
   },
 ];
@@ -26,10 +26,29 @@ const COLUMNS = [
 interface GuessTableProps {
   guesses: GuessResult[];
   latestIndex: number;
+  showSkeleton?: boolean;
 }
 
-export default function GuessTable({ guesses, latestIndex }: GuessTableProps) {
-  if (guesses.length === 0) return null;
+function SkeletonRow() {
+  return (
+    <div className="flex items-center gap-2 rounded-lg border-2 border-ink/10 bg-white p-2 sm:gap-3 sm:p-3">
+      <div className="h-10 w-10 shrink-0 animate-pulse rounded bg-grey-light" />
+      <div className="min-w-0 flex-1 space-y-1.5">
+        <div className="h-3 w-3/4 animate-pulse rounded bg-grey-light" />
+        <div className="h-3 w-1/2 animate-pulse rounded bg-grey-light" />
+      </div>
+      <div className="flex shrink-0 gap-3 sm:gap-4">
+        <div className="h-10 w-12 animate-pulse rounded-md bg-grey-light sm:h-11 sm:w-14" />
+        <div className="h-10 w-12 animate-pulse rounded-md bg-grey-light sm:h-11 sm:w-14" />
+        <div className="h-10 w-12 animate-pulse rounded-md bg-grey-light sm:h-11 sm:w-14" />
+        <div className="h-10 w-12 animate-pulse rounded-md bg-grey-light sm:h-11 sm:w-14" />
+      </div>
+    </div>
+  );
+}
+
+export default function GuessTable({ guesses, latestIndex, showSkeleton }: GuessTableProps) {
+  if (guesses.length === 0 && !showSkeleton) return null;
 
   return (
     <div className="w-full max-w-xl space-y-2">
@@ -59,6 +78,7 @@ export default function GuessTable({ guesses, latestIndex }: GuessTableProps) {
 
       {/* Rows */}
       <div className="space-y-2">
+        {showSkeleton && <SkeletonRow />}
         {[...guesses].reverse().map((guess, i) => (
           <GuessRow key={guess.sku} guess={guess} animate={guesses.length - 1 - i === latestIndex} />
         ))}

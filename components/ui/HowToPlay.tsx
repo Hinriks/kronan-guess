@@ -83,7 +83,7 @@ export default function HowToPlay() {
               </span>
             </div>
             <div>
-              <span className="font-semibold">Merki</span>
+              <span className="font-semibold">Merkingar</span>
               <p className="text-grey-dark">
                 Fjöldi sameiginlegra merkja (t.d. lífrænt, skráargatið). Hærri
                 tala = nær lausninni.

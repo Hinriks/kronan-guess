@@ -52,7 +52,7 @@ function generateShareText(
     })
     .join("\n");
 
-  const legend = "Flokkur | Verð | Land | Merki";
+  const legend = "Flokkur | Verð | Land | Merkingar";
 
   return `${header}\n${result}\n\n${legend}\n${grid}`;
 }

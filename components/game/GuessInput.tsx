@@ -32,6 +32,7 @@ export default function GuessInput({
     }
 
     setLoading(true);
+    setShowDropdown(true);
     try {
       const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
       if (res.ok) {
@@ -41,7 +42,7 @@ export default function GuessInput({
         setSelectedIndex(-1);
       }
     } catch {
-      // Silently fail — user can retry
+      setShowDropdown(false);
     } finally {
       setLoading(false);
     }
@@ -114,7 +115,20 @@ export default function GuessInput({
 
       {showDropdown && (
         <ul className="absolute z-40 mt-1 max-h-60 w-full overflow-y-auto rounded-lg border-2 border-ink/10 bg-white shadow-[4px_4px_0px_0px_rgba(26,26,46,0.08)]">
-          {results.map((product, i) => {
+          {loading &&
+            ["a", "b", "c", "d"].map((id, i) => (
+              <li
+                key={id}
+                className={`flex items-center gap-3 px-3 py-2.5 ${i < 3 ? "border-b border-ink/5" : ""}`}
+              >
+                <div className="h-9 w-9 animate-pulse rounded bg-grey-light" />
+                <div className="flex-1 space-y-1.5">
+                  <div className="h-3 w-3/4 animate-pulse rounded bg-grey-light" />
+                  <div className="h-3 w-1/2 animate-pulse rounded bg-grey-light" />
+                </div>
+              </li>
+            ))}
+          {!loading && results.map((product, i) => {
             const isGuessed = guessedSkus.has(product.sku);
             const selectableIndex = results
               .filter((r) => !guessedSkus.has(r.sku))
